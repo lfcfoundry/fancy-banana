@@ -5,7 +5,7 @@ What changed in each version, newest first, for developers, in three depths: Qui
 ## Speed tester 2026.12.16.1936 (tool only; the game is still 2026.11.08.0100)
 
 ### Quick
-New `tools/speed-tester/`: one HTML page that plays a test copy of the game by itself (title, launch loop, six stages, water level, four late-game parts) and reports smoothness in plain words. Nothing in the game changed, and nothing is saved in the browser while it runs.
+New `tools/speed-tester/`: one HTML page that plays a test copy of the game by itself (title, launch loop, six stages, water level, four late-game parts) and reports smoothness in plain words. Nothing in the game changed, and nothing is saved in the browser while it runs. 2026.12.16.1946 fixes the title-button line of the report, which said the buttons were not the cause even when hiding them helped; it now also compares the game's busier pictures with and without the buttons.
 
 ### Details
 Per part it records frames on time (against the screen's measured refresh), game work per frame (update and draw), freezes over 140 ms, long tasks where the browser reports them, draw calls per picture and picture memory. It runs the title a second time with its HTML buttons hidden. Headless runs, one browser at a time, about 90 s each: ungoogled Chromium 156.0.8078.79-1 all 13 parts smooth at 60 FPS; Firefox 158.0 (reports 158.0b5) 12 of 13 smooth or nearly, title 88% of frames on time against 100% with the buttons hidden; WebKitGTK 2.52.6 slower on a virtual screen, title 87% against 97% with the buttons hidden. Game work stayed under about 7 ms at the 95th percentile everywhere.
