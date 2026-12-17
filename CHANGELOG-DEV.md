@@ -2,6 +2,17 @@
 
 What changed in each version, newest first, for developers, in three depths: Quick (what changed and whether anything breaks), Details (the main numbers and how it was checked) and Deep (the full record: design reasons, measurements, tests). Players read [changelog.md](changelog.md). Versions before 2026.10.22 were recorded per build; the older ones are grouped here by day.
 
+## Speed tester 2026.12.16.1936 (tool only; the game is still 2026.11.08.0100)
+
+### Quick
+New `tools/speed-tester/`: one HTML page that plays a test copy of the game by itself (title, launch loop, six stages, water level, four late-game parts) and reports smoothness in plain words. Nothing in the game changed, and nothing is saved in the browser while it runs.
+
+### Details
+Per part it records frames on time (against the screen's measured refresh), game work per frame (update and draw), freezes over 140 ms, long tasks where the browser reports them, draw calls per picture and picture memory. It runs the title a second time with its HTML buttons hidden. Headless runs, one browser at a time, about 90 s each: ungoogled Chromium 156.0.8078.79-1 all 13 parts smooth at 60 FPS; Firefox 158.0 (reports 158.0b5) 12 of 13 smooth or nearly, title 88% of frames on time against 100% with the buttons hidden; WebKitGTK 2.52.6 slower on a virtual screen, title 87% against 97% with the buttons hidden. Game work stayed under about 7 ms at the 95th percentile everywhere.
+
+### Deep
+The page embeds `dist/bananafly.full.html` (gzip, base64) with its test switch forced on, loads it into a same-origin iframe, and wraps the frame's `requestAnimationFrame`, canvas creation and the 2D context's drawing calls. An autopilot steers through `window.__bf`. The public build labels the four late-game parts plainly; `build_tester.py --private` uses their real names for private copies. `run.mjs` drives it headless (Playwright for Chromium, WebDriver BiDi for Firefox, WebKitWebDriver under xvfb for WebKitGTK).
+
 ## 2026.11.08.0100 (beta)
 
 ### Quick

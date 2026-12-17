@@ -131,7 +131,7 @@ The maker also checks by hand on a Windows 11 laptop (Ryzen 7 8845HS, Radeon 780
 - It uses plain HTML canvas and JavaScript with no libraries. There are no image files in the game: all of its art is drawn by code when it starts and built in small background steps so play stays smooth.
 - Physics runs at a fixed 120 steps a second and the picture is drawn where things will be when it is shown. Test builds run in Firefox (used as the stress test), ungoogled Chromium and WebKitGTK; see [Tested with](#tested-with).
 - Version numbers look like `2026.10.10.2346`: year, month, day and the time (US Eastern). The current one is shown under the title on the title screen.
-- This repository holds the built game (`play/index.html`), its readable [source and rebuild steps](src/README.md), the [changelog](changelog.md), the screenshots above, [notes for AI assistants](AGENTS.md) and the commit hooks in `tools/hooks/`.
+- This repository holds the built game (`play/index.html`), its readable [source and rebuild steps](src/README.md), the [changelog](changelog.md), the screenshots above, [notes for AI assistants](AGENTS.md), the commit hooks in `tools/hooks/` and a one-button [speed tester](tools/speed-tester/README.md) that plays the game by itself and says in plain words how smoothly it runs in your browser.
 
 ## Credits and attributions
 
