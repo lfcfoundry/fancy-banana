@@ -1,0 +1,405 @@
+<!doctype html><html lang="en-US"><head><!--
+    ===================================================================================
+    APPLICATION : Fancy, the Banana: Speed Tester
+    FORGED BY : LFC Foundry (https://github.com/lfcfoundry)
+    LICENSE : MIT License
+    VERSION : %%STAMP%%   (plays game build %%GAME_STAMP%%)
+    ===================================================================================
+    Copyright (c) 2026 LFC Foundry
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+    BRANDING NOTICE: While the code is open under MIT, the name "LFC Foundry" and
+    associated project identities are reserved. If you fork, significantly modify,
+    or commercially redistribute this software, you must change the external public
+    product name and branding.
+    ===================================================================================
+
+    What this page does: one button plays a scripted session of Fancy, the Banana
+    (title, launch loop, every stage, the water game and %%FIGHTS_INTRO%%)
+    with an autopilot, measures how smoothly each part runs, and explains the result
+    in plain words. Nothing is sent anywhere; the game's saves go to a throwaway
+    in-memory store, so real progress is never touched.
+    --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fancy, the Banana: Speed Tester</title>
+<style>
+:root{--ink:#3a2a4d;--cream:#fff8e6;--sun:#ffd93b;--leaf:#5cbf6a;--warn:#f2a33a;--bad:#e2596b;--soft:#6b5a80;--card:#ffffff}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(circle at 20% 0%,#fff3c4 0,var(--cream) 45%,#fdeccd 100%);color:var(--ink);font:16px/1.5 "Arial Rounded MT Bold","Trebuchet MS",system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.2px}
+h1 span{display:inline-block;transform:rotate(-8deg)}
+.sub{color:var(--soft);margin:0 0 22px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:20px 22px;margin:0 0 18px;box-shadow:0 6px 0 rgba(58,42,77,.18)}
+#go{display:block;width:100%;font:inherit;font-size:24px;padding:18px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(#ffe46b,var(--sun) 60%,#f5c518);color:var(--ink);cursor:pointer;box-shadow:0 6px 0 var(--ink);transition:transform .08s}
+#go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#go:disabled{opacity:.55;cursor:default}
+.hint{color:var(--soft);font-size:14px;margin:10px 2px 0}
+#verdict{font-size:22px;margin:0 0 8px}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;border:2px solid var(--ink);font-size:13px;white-space:nowrap}
+.ok{background:#c8f0cc}.meh{background:#ffe2b0}.bad{background:#ffc6cd}.na{background:#eee}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:2px dashed #e8dccb;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft)}
+td.n{text-align:right;white-space:nowrap}
+.bar{height:10px;border-radius:6px;background:#eee;border:2px solid var(--ink);overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%}
+ol.cul{padding-left:22px;margin:6px 0 0}ol.cul li{margin:0 0 10px}
+.why{color:var(--soft);font-size:13px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btns button{font:inherit;font-size:15px;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+details summary{cursor:pointer;color:var(--soft)}
+pre{white-space:pre-wrap;font-size:12px;background:#faf6ee;border-radius:10px;padding:10px;max-height:340px;overflow:auto}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:26px}
+#stage{position:fixed;inset:0;z-index:10;background:#000;display:none}
+#stage iframe{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);border:0;background:#000}
+#shield{position:absolute;inset:0;z-index:2;cursor:wait}
+#strip{position:absolute;left:0;top:0;right:0;height:34px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:14px;z-index:3}
+#strip .bar{flex:1;border-color:#fff;background:#5a4870}#strip .bar i{background:var(--sun)}
+#stopBtn{font:inherit;font-size:13px;border:2px solid #fff;background:transparent;color:#fff;border-radius:8px;padding:2px 10px;cursor:pointer}
+</style></head><body>
+<main>
+<h1><span>&#127820;</span> Fancy, the Banana: Speed Tester</h1>
+<p class="sub">One button. It plays the game by itself for about a minute and a half, then tells you in plain words how smoothly it runs and what slows it down.</p>
+<div class="card" id="startCard">
+<button id="go">Run the speed test</button>
+<p class="hint">Keep this tab in front and leave the mouse and keyboard alone while it runs. Other busy programs can make the result look worse than it is. Game build %%GAME_STAMP%% &middot; tester %%STAMP%%</p>
+</div>
+<div id="out"></div>
+<footer>Forged by LFC Foundry &middot; MIT License &middot; tester %%STAMP%%</footer>
+</main>
+<div id="stage"><div id="strip"><span id="stepName">Getting ready</span><div class="bar"><i id="prog" style="width:0"></i></div><span id="stepLeft"></span><button id="stopBtn">Stop</button></div><div id="shield"></div></div>
+<script id="gameData" type="text/plain">%%GAME_B64%%</script>
+<script>
+'use strict';
+(function () {
+var TESTER = '%%STAMP%%', GAME_STAMP = '%%GAME_STAMP%%', GAME_SRC = '%%GAME_SRC%%';
+var $ = function (id) { return document.getElementById(id); };
+var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+var T = { win: null, B: null, scene: null, ft: undefined, fw: 0, fu: null, fr: null, canv: [], longs: [], loafs: [], freezes: [], pilot: null, stop: false, hidden: false };
+var AUTO = /[?&]auto\b/.test(location.search);
+
+/* ---------- inside the game: called by a tiny script placed before the game's own code ---------- */
+window.__FT = { install: function (win) {
+  T.win = win; var P = win.performance; T.now = function () { return P.now(); };
+  try {   // saves go to a throwaway store: real progress is never read or written
+    var mem = new Map(), ls = { getItem: function (k) { k = String(k); return mem.has(k) ? mem.get(k) : null; }, setItem: function (k, v) { mem.set(String(k), String(v)); }, removeItem: function (k) { mem.delete(String(k)); }, clear: function () { mem.clear(); }, key: function (i) { return Array.from(mem.keys())[i] || null; }, get length() { return mem.size; } };
+    Object.defineProperty(win, 'localStorage', { value: ls, configurable: true });
+  } catch (e) { }
+  try { Object.defineProperty(win, 'indexedDB', { value: undefined, configurable: true }); } catch (e) { }
+  try { Object.defineProperty(win.navigator, 'storage', { value: undefined, configurable: true }); } catch (e) { }
+  var oRaf = win.requestAnimationFrame.bind(win); T.oRaf = oRaf;
+  win.requestAnimationFrame = function (cb) { return oRaf(function (t) { if (t !== T.ft) { pushFrame(); T.ft = t; T.fw = 0; T.fu = null; T.fr = null; } var s = P.now(); try { cb(t); } finally { T.fw += P.now() - s; } }); };
+  var oCE = win.document.createElement;
+  win.document.createElement = function (n, o) { var el = oCE.call(this, n, o); if (String(n).toLowerCase() === 'canvas' && typeof WeakRef === 'function') T.canv.push(new WeakRef(el)); return el; };
+  var PO = win.PerformanceObserver, sup = (PO && PO.supportedEntryTypes) || [];
+  T.hasLong = sup.indexOf('longtask') >= 0; T.hasLoaf = sup.indexOf('long-animation-frame') >= 0;
+  try { if (T.hasLong) new PO(function (l) { l.getEntries().forEach(function (e) { T.longs.push({ t: e.startTime, d: e.duration }); }); }).observe({ type: 'longtask', buffered: true }); } catch (e) { }
+  try { if (T.hasLoaf) new PO(function (l) { l.getEntries().forEach(function (e) { T.loafs.push({ t: e.startTime, d: e.duration, block: e.blockingDuration || 0, scripts: (e.scripts || []).map(function (s) { return { fn: s.sourceFunctionName || s.invoker || '(anonymous)', d: s.duration }; }) }); }); }).observe({ type: 'long-animation-frame', buffered: true }); } catch (e) { }
+} };
+function pushFrame() { if (T.scene && T.ft !== undefined) T.scene.frames.push([T.ft, T.fw, T.fu, T.fr]); }
+
+/* ---------- drawing census: counts what the game draws (only for a short stretch after each scene, so it never skews the timing) ---------- */
+var PAINT = ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'strokeText', 'putImageData'];
+var OTHER = ['clearRect', 'getImageData', 'createLinearGradient', 'createRadialGradient', 'createConicGradient', 'createPattern', 'clip', 'measureText', 'save'];
+function censusOn() {
+  var win = T.win, proto = win.CanvasRenderingContext2D.prototype, main = mainCanvas(), C = { frames: 0, on: {}, off: {}, shadow: 0, filter: 0, art: {}, artN: {} }, keep = [];
+  PAINT.concat(OTHER).forEach(function (name) {
+    var orig = proto[name]; if (typeof orig !== 'function') return; var paint = PAINT.indexOf(name) >= 0;
+    keep.push([proto, name, orig]);
+    proto[name] = function () {
+      var b = this.canvas === main ? C.on : C.off; b[name] = (b[name] || 0) + 1;
+      if (paint && b === C.on) { if (this.shadowBlur > 0 && this.shadowColor !== 'rgba(0, 0, 0, 0)') C.shadow++; if (this.filter && this.filter !== 'none') C.filter++; }
+      return orig.apply(this, arguments);
+    };
+  });
+  var A = T.B && T.B.ART;
+  function wrapObj(obj, pre) {
+    if (!obj) return;
+    Object.keys(obj).forEach(function (k) {
+      var d = Object.getOwnPropertyDescriptor(obj, k); if (!d || typeof d.value !== 'function') return;
+      var f = d.value, label = pre + k; keep.push([obj, k, f]);
+      obj[k] = function () { var s = T.now(); try { return f.apply(this, arguments); } finally { C.art[label] = (C.art[label] || 0) + (T.now() - s); C.artN[label] = (C.artN[label] || 0) + 1; } };
+    });
+  }
+  if (A) { wrapObj(A, 'art.'); wrapObj(A.mg, 'art.mg.'); wrapObj(A.bal, 'art.bal.'); wrapObj(A.arena, 'art.arena.'); }
+  var r0 = T.B ? T.B.renders : 0, t0 = T.now();
+  T.census = { C: C, keep: keep, r0: r0, t0: t0 };
+}
+function censusOff() {
+  var K = T.census; if (!K) return null; T.census = null;
+  K.keep.forEach(function (k) { k[0][k[1]] = k[2]; });
+  var C = K.C; C.frames = Math.max(1, (T.B ? T.B.renders : 0) - K.r0); C.ms = T.now() - K.t0; return C;
+}
+function mainCanvas() { var d = T.win.document; return d.getElementById('c') || d.querySelector('canvas'); }
+function memSample() {
+  var seen = new Set(), bytes = 0;
+  function add(c) { if (c && !seen.has(c)) { seen.add(c); bytes += (c.width || 0) * (c.height || 0) * 4; } }
+  T.canv = T.canv.filter(function (w) { var c = w.deref(); if (c) add(c); return !!c; });
+  Array.prototype.forEach.call(T.win.document.querySelectorAll('canvas'), add);
+  var heap = null; try { var pm = T.win.performance.memory; if (pm && pm.usedJSHeapSize) heap = pm.usedJSHeapSize; } catch (e) { }
+  return { pics: bytes, picsN: seen.size, heap: heap };
+}
+
+/* ---------- the autopilot (runs on its own animation frame, outside the measured work) ---------- */
+var pf = 0;
+function pilot() {
+  if (!T.oRaf || T.done) return; T.oRaf(pilot); pf++;
+  var B = T.B, S = T.scene; if (!B) return;
+  var st = B.state;
+  if (S && pf % 6 === 0) { try { S.fx.push((B.fxLen || 0) + (B.popsLen || 0)); } catch (e) { } }
+  if (S && st === 'dead' && !S._dead) { S._dead = true; S.deaths++; }
+  if (!T.pilot) return;
+  try {
+    var G = B.CFG, GY = G.H - G.groundH, by = B.by, vy = B.vy, rsg = B.rsg;
+    if (st === 'play' && rsg && rsg.wait && pf % 20 === 0) { B.action(); return; }
+    if (T.pilot === 'fly' && st === 'play') {
+      var tgt = G.rsgY, nx = null, bx = G.bananaX, obs = B.obs, i;
+      for (i = 0; i < obs.length; i++) { var o = obs[i]; if (o.x + G.obW > bx - G.bananaR - 2 && !o.smash) { nx = o; tgt = (o.gt + o.gb) / 2; break; } }
+      if ((by > tgt + 16 && vy > -40) || (by > GY - 46 && vy > 0)) B.action();
+      if (nx && nx.x < bx + G.bananaR + 26 && nx.x + G.obW > bx - G.bananaR - 4 && (by - G.bananaR < nx.gt + 3 || by + G.bananaR > nx.gb - 3)) {   // about to touch: a short safety blink so the run goes on (counted)
+        B.setInv(0.05); if (S && nx !== S._lastAssist) { S._lastAssist = nx; S.assists++; }
+      }
+    } else if (T.pilot === 'fight' && st === 'play') {
+      var ft = B.FT, hold = ft && ft.n === 3 ? GY - 150 : 300;
+      if (by > hold && vy > -40) B.action();
+    } else if (T.pilot === 'mini' && st === 'mini') {
+      var MG = B.mg; if (!MG) return;
+      if (MG.ph === 'lose' || MG.ph === 'win') { if (pf % 30 === 0) { B.startMini(true); if (S) S.restarts++; } return; }
+      var k = pf / 60; B.mgPoint(G.W / 2 + Math.sin(k * 1.3) * G.W * 0.3, (G.mgY0 || 520) - 20 + Math.sin(k * 0.7) * 30);
+      if (pf % 75 === 0 || (MG.ph === 'intro' && pf % 30 === 0)) B.action();
+    }
+  } catch (e) { T.pilotErr = String(e && e.message || e); }
+}
+
+/* ---------- running it ---------- */
+async function waitFor(fn, ms) { var end = performance.now() + ms; while (performance.now() < end) { if (T.stop) throw new Error('stopped'); try { if (fn && fn()) return true; } catch (e) { } await sleep(40); } return false; }
+var SCENES = [], PLAN = [];
+function step(name, ms) { $('stepName').textContent = name; T.stepIx++; $('prog').style.width = Math.round(100 * T.stepIx / T.steps) + '%'; $('stepLeft').textContent = 'step ' + T.stepIx + ' of ' + T.steps; }
+async function scene(d) {
+  if (T.stop) throw new Error('stopped');
+  step(d.name);
+  T.pilot = d.pilot || null;
+  if (d.prep) await d.prep();
+  if (d.settle) await sleep(d.settle);
+  var S = { diag: !!d.diag, id: d.id, name: d.name, what: d.what, frames: [], fx: [], assists: 0, deaths: 0, restarts: 0, t0: T.now() };
+  T.ft = undefined; T.scene = S;
+  var reached = await waitFor(d.until || null, d.ms);
+  pushFrame(); T.scene = null; S.t1 = T.now(); S.reached = d.until ? reached : true; if (d.after) d.after();
+  if (document.hidden || T.hiddenAt > S.t0) S.hidden = true;
+  censusOn(); await sleep(650); S.census = censusOff();
+  S.mem = memSample(); S.q = { lvl: T.B.qLvlNow, dpr: T.B.dprNow };
+  SCENES.push(S);
+}
+function setBars(v) { ['bar', 'bar2'].forEach(function (id) { var e = T.win.document.getElementById(id); if (e) e.style.visibility = v; }); }
+function heartbeat() {   // notices freezes on the shared page thread (works in every browser)
+  var last = performance.now();
+  T.hb = setInterval(function () { var n = performance.now(), gap = n - last; last = n; if (gap > 140 && T.win) T.freezes.push({ t: n + T.off, d: gap - 50 }); }, 50);
+}
+async function loadGame() {
+  var t0 = performance.now(), b64 = $('gameData').textContent.trim(), bin = atob(b64), u8 = new Uint8Array(bin.length), i;
+  for (i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  var html = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  T.unpackMs = performance.now() - t0;
+  html = html.replace('<head>', '<head><script>parent.__FT.install(window);<\/script>');
+  var f = document.createElement('iframe'); f.title = 'Fancy, the Banana (test copy)'; f.setAttribute('allow', 'fullscreen');
+  $('stage').insertBefore(f, $('shield')); $('stage').style.display = 'block';
+  T.loadAt = performance.now(); f.srcdoc = html; T.frame = f;
+  var ok = await waitFor(function () { var w = f.contentWindow; if (w && w.__bf) { T.B = w.__bf; } return T.B && T.B.renders > 0; }, 30000);
+  if (!ok) throw new Error('The game did not start within 30 seconds.');
+  T.firstPicMs = performance.now() - T.loadAt;
+  T.off = T.now() - performance.now();
+  var fm = T.win.performance.getEntriesByName('bf-first-frame')[0], sm = T.win.performance.getEntriesByName('bf-script')[0];
+  T.startup = { firstPic: fm ? fm.startTime : T.firstPicMs, script: sm ? sm.startTime : null, wall: T.firstPicMs, unpack: T.unpackMs };
+}
+async function calibrate() {   // the screen's own beat, measured before the game loads
+  var ts = [];
+  await new Promise(function (res) { function f(t) { ts.push(t); if (ts.length < 50) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); });
+  var d = []; for (var i = 6; i < ts.length; i++) d.push(ts[i] - ts[i - 1]);
+  d.sort(function (a, b) { return a - b; }); T.beat = d[Math.floor(d.length / 2)] || 16.7;
+  if (T.beat < 4) T.beat = 16.7;
+}
+async function run() {
+  $('go').disabled = true; $('out').innerHTML = ''; T.stop = false; T.stepIx = 0; SCENES = []; T.started = new Date();
+  var B, G;
+  var themes = 6, fights = [1, 2, 3, 4];
+  T.steps = 5 + themes + 1 + fights.length;
+  try {
+    step('Measuring the screen'); await calibrate();
+    step('Opening the game'); await loadGame(); heartbeat(); B = T.B; G = B.CFG; T.oRaf(pilot);
+    try { B.noSave = true; B.govOff(true); B.qSet(0); B.setRec(function (t, dt, u, r) { if (t === T.ft) { T.fu = u; T.fr = r; } }); } catch (e) { }
+    var names = (B.ART && B.ART.names) || [];
+    await sleep(300);
+    await scene({ id: 'title', name: 'Title screen', what: 'the animated title with the news strip', ms: 5000 });
+    await scene({ id: 'title2', diag: true, name: 'Title screen, buttons hidden (a check)', what: 'the same title with its HTML buttons hidden, to see what they cost', ms: 3000, prep: async function () { setBars('hidden'); }, after: function () { setBars(''); } });
+    await scene({ id: 'launch', name: 'Launch loop', what: 'the 3-2-1 countdown and the loop-de-loop launch', prep: async function () { B.action(); await waitFor(function () { return B.state === 'ready'; }, 3000); B.action(); }, until: function () { return B.state === 'play'; }, ms: 9000 });
+    await scene({ id: 's1', name: 'Stage 1: ' + (names[B.themeOfFn(1)] || 'first stage'), what: 'the first gates, flown by the autopilot', pilot: 'fly', ms: 8000 });
+    for (var st = 2; st <= themes; st++) {
+      (function (n) { PLAN.push(n); })(st);
+      var nm = names[B.themeOfFn(st)] || ('stage ' + st);
+      await scene({ id: 's' + st, name: 'Stage ' + st + ': ' + nm, what: 'flying through the gates of stage ' + st, pilot: 'fly', settle: 800, ms: 5000, prep: (function (n) { return async function () { var th = B.themeOfFn(n); B.ART.warm(th); B.ART.pump(1e9); B.jumpStage(n); }; })(st) });
+    }
+    await scene({ id: 'mini', name: 'Water game', what: 'the shoot-\'em-up water game, steered by the autopilot', pilot: 'mini', settle: 800, ms: 6000, prep: async function () { try { B.ART.mg.warm(); B.ART.pump(1e9); } catch (e) { } B.startMini(true); } });
+    var FN = %%FIGHT_NAMES%%;
+    for (var fi = 0; fi < fights.length; fi++) {
+      var n = fights[fi];
+      await scene({ id: 'f' + n, name: FN[n - 1], what: %%FIGHT_WHAT%%, pilot: 'fight', settle: 600, ms: 5000, prep: (function (k) { return async function () { B.ftDirect(k); }; })(n) });
+    }
+    T.pilot = null; try { B.labTitle(); } catch (e) { }
+  } catch (e) {
+    T.err = String(e && e.message || e);
+  } finally {
+    T.done = true; clearInterval(T.hb); T.ended = new Date();
+    try { T.gameErrors = T.B ? T.B.errors : []; } catch (e) { }
+    $('stage').style.display = 'none'; if (T.frame) T.frame.remove();
+    $('go').disabled = false; $('go').textContent = 'Run it again';
+    report();
+  }
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden && T.now) T.hiddenAt = T.now(); });
+$('go').addEventListener('click', function () { T = Object.assign(T, { win: null, B: null, canv: [], longs: [], loafs: [], freezes: [], done: false, err: null, hiddenAt: -1 }); run(); });
+$('stopBtn').addEventListener('click', function () { T.stop = true; });
+
+/* ---------- making sense of it ---------- */
+function pct(a, p) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
+function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
+function r1(x) { return Math.round(x * 10) / 10; }
+function mb(b) { return Math.round(b / 1048576); }
+function analyze(S) {
+  var f = S.frames, iv = [], w = [], u = [], r = [], i, P = T.beat;
+  for (i = 0; i < f.length; i++) { w.push(f[i][1]); if (f[i][2] != null) u.push(f[i][2]); if (f[i][3] != null) r.push(f[i][3]); if (i > 0) iv.push(f[i][0] - f[i - 1][0]); }
+  var dur = iv.reduce(function (a, b) { return a + b; }, 0), late = iv.filter(function (x) { return x > 1.5 * P; }).length, big = iv.filter(function (x) { return x > Math.max(50, 3 * P); }).length;
+  var A = { n: f.length, secs: dur / 1000, fps: dur ? 1000 * iv.length / dur : 0, onTime: iv.length ? 1 - late / iv.length : 0, late: late, big: big, worst: iv.length ? Math.max.apply(null, iv) : 0,
+    work: avg(w), work95: pct(w, 0.95), workMax: w.length ? Math.max.apply(null, w) : 0, upd: avg(u), rend: avg(r), fx: avg(S.fx), fxMax: S.fx.length ? Math.max.apply(null, S.fx) : 0 };
+  A.load = A.work95 / P;
+  A.longs = T.longs.filter(function (e) { return e.t >= S.t0 && e.t < S.t1; });
+  A.loafs = T.loafs.filter(function (e) { return e.t >= S.t0 && e.t < S.t1; });
+  A.freezes = T.freezes.filter(function (e) { return e.t >= S.t0 && e.t < S.t1; });
+  A.verdict = A.n < 20 ? 'na' : (A.onTime >= 0.97 && A.big === 0) ? 'ok' : (A.onTime >= 0.9 && A.big <= 2) ? 'meh' : 'bad';
+  return A;
+}
+function allLongs() { return (T.hasLong ? T.longs : []).concat(T.freezes); }
+function inScene(t) { return SCENES.some(function (S) { return t >= S.t0 && t < S.t1; }); }
+function startLongs() { var t1 = SCENES.length ? SCENES[0].t0 : Infinity; return allLongs().filter(function (l) { return l.t < t1; }); }
+function gapLongs() { var t0 = SCENES.length ? SCENES[0].t0 : Infinity; return allLongs().filter(function (l) { return l.t >= t0 && !inScene(l.t); }); }
+var VWORD = { ok: 'Smooth', meh: 'A few hitches', bad: 'Choppy', na: 'Not measured' };
+function browserName() {
+  var ua = navigator.userAgent, m;
+  if ((m = ua.match(/Firefox\/([\d.]+)/))) return 'Firefox ' + m[1];
+  if ((m = ua.match(/Edg\/([\d.]+)/))) return 'Microsoft Edge ' + m[1];
+  if ((m = ua.match(/Chrome\/([\d.]+)/))) return 'Chromium-based browser ' + m[1] + (/ungoogled/i.test(ua) ? ' (ungoogled)' : '');
+  if ((m = ua.match(/Version\/([\d.]+).*Safari/))) return (/Linux/.test(ua) ? 'WebKit browser ' : 'Safari ') + m[1];
+  if ((m = ua.match(/AppleWebKit\/([\d.]+)/))) return 'WebKit browser ' + m[1];
+  return ua;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function topArt(C, n) { return Object.keys(C.art).map(function (k) { return [k, C.art[k] / C.frames, C.artN[k] / C.frames]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n); }
+var ARTWORD = { 'art.back': 'the backdrop scenery', 'art.ground': 'the ground strip', 'art.obstacle': 'the obstacles', 'art.banana': 'Fancy himself', 'art.friend': 'the banana friends', 'art.chimp': 'Prince Chimp\'s helpers', 'art.boss': 'Prince Chimp', 'art.bossPic': 'Prince Chimp\'s pictures', 'art.arena.draw': %%ARENA_WORD%%, 'art.track': 'the launch track', 'art.coin': 'the golden bananas', 'art.mg.draw': 'the water game\'s boats and things', 'art.mg.water': 'the water', 'art.mg.caustic': 'the light ripples on the water', 'art.mg.glints': 'the water sparkles', 'art.mg.sea': 'the sea floor', 'art.pump': 'building pictures in the background', 'art.warm': 'getting a stage\'s pictures ready', 'art.fxs': 'sparkle effects', 'art.crown': %%CROWN_WORD%%, 'art.life': 'little moving details', 'art.layersOf': 'scenery layers' };
+function artWord(k) { return ARTWORD[k] || k.replace(/^art\./, '') + ' pictures'; }
+function cullist(R, RA) {
+  var P = T.beat, out = [], A, S, i;
+  var heavy = R.slice().sort(function (a, b) { return b.A.work95 - a.A.work95; })[0];
+  if (heavy && heavy.A.n) {
+    A = heavy.A; S = heavy.S; var C = S.census, tops = C ? topArt(C, 3) : [], drawMs = A.rend || 0, updMs = A.upd || 0;
+    var lead = 'The heaviest part is <b>' + esc(S.name) + '</b>: the game needs about ' + r1(A.work) + ' ms to make each picture there (' + r1(A.work95) + ' ms in its busier moments), out of the ' + r1(P) + ' ms the screen allows.';
+    var bits = [];
+    if (drawMs > updMs * 2) bits.push('Almost all of that is drawing, not game logic (' + r1(drawMs) + ' ms drawing, ' + r1(updMs) + ' ms moving things).');
+    else if (updMs > drawMs) bits.push('Most of that is game logic, not drawing (' + r1(updMs) + ' ms moving things, ' + r1(drawMs) + ' ms drawing).');
+    if (tops.length && tops[0][1] > 0.3) bits.push('The biggest single part is ' + tops.map(function (t) { return artWord(t[0]) + ' (' + r1(t[1]) + ' ms)'; }).join(', ') + '.');
+    if (C) {
+      var on = 0; for (var k in C.on) if (PAINT.indexOf(k) >= 0) on += C.on[k]; on /= C.frames;
+      var sh = C.shadow / C.frames, fl = C.filter / C.frames, txt = ((C.on.fillText || 0) + (C.on.strokeText || 0)) / C.frames, grad = (((C.on.createLinearGradient || 0) + (C.on.createRadialGradient || 0) + (C.off.createLinearGradient || 0) + (C.off.createRadialGradient || 0)) / C.frames);
+      bits.push('It draws about ' + Math.round(on) + ' things per picture' + (sh >= 1 ? ', ' + Math.round(sh) + ' of them with soft shadows (slow to draw)' : '') + (fl >= 1 ? ', ' + Math.round(fl) + ' with blur or color filters (slow to draw)' : '') + (txt >= 8 ? ', and writes ' + Math.round(txt) + ' bits of text' : '') + (grad >= 5 ? ', and makes ' + Math.round(grad) + ' new color gradients every picture' : '') + '.');
+    }
+    out.push({ sev: A.load > 0.75 ? 3 : A.load > 0.45 ? 2 : 1, html: lead + ' ' + bits.join(' ') + (A.load > 0.75 ? ' That is close to the limit, so slower computers and phones will likely stutter here.' : A.load > 0.45 ? ' There is still room, but a slower phone could feel it here.' : ' That still leaves plenty of room.') });
+  }
+  var fz = R.filter(function (x) { return x.A.big > 0; }).sort(function (a, b) { return b.A.worst - a.A.worst; });
+  if (fz.length) {
+    var who = {}; fz.forEach(function (x) { x.A.loafs.forEach(function (l) { l.scripts.forEach(function (s) { who[s.fn] = (who[s.fn] || 0) + s.d; }); }); });
+    var wn = Object.keys(who).sort(function (a, b) { return who[b] - who[a]; }).slice(0, 3);
+    out.push({ sev: fz[0].A.worst > 150 ? 3 : 2, html: 'Short freezes, where the picture stops for a moment: ' + fz.map(function (x) { return '<b>' + esc(x.S.name) + '</b> (' + (x.A.big === 1 ? 'one' : x.A.big) + ', longest ' + (x.A.worst >= 100 ? r1(x.A.worst / 1000) + ' s' : Math.round(x.A.worst) + ' ms') + ')'; }).join(', ') + '.' + (wn.length ? ' The code running then: ' + wn.map(function (n) { return esc(n) + ' (' + Math.round(who[n]) + ' ms)'; }).join(', ') + '.' : '') + (fz.some(function (x) { return x.S.census && Object.keys(x.S.census.off).length; }) ? ' Some pictures were still being built during play there.' : '') });
+  }
+  var paints = function (C) { var n = 0; if (C) for (var k in C.on) if (PAINT.indexOf(k) >= 0) n += C.on[k]; return C ? n / C.frames : 0; };
+  var busy = R.slice().sort(function (a, b) { return paints(b.S.census) - paints(a.S.census); })[0];
+  if (busy && heavy && busy !== heavy && paints(busy.S.census) > 0) out.push({ sev: 1, html: 'The busiest picture to draw is <b>' + esc(busy.S.name) + '</b>, with about ' + Math.round(paints(busy.S.census)) + ' things drawn per picture (' + r1(busy.A.work) + ' ms of game work each). It kept up' + (busy.A.verdict === 'ok' ? ' fine.' : ' with some trouble.') });
+  var ti = RA.filter(function (x) { return x.S.id === 'title'; })[0], t2 = RA.filter(function (x) { return x.S.id === 'title2'; })[0];
+  if (ti && t2 && ti.A.verdict !== 'ok') {
+    if (t2.A.onTime - ti.A.onTime > 0.08) out.push({ sev: 2, html: 'On the <b>title screen</b>, the HTML buttons cost smoothness: with them hidden, ' + Math.round(100 * t2.A.onTime) + '% of pictures were on time instead of ' + Math.round(100 * ti.A.onTime) + '%. Their soft drop shadows sit on top of the moving picture, so the browser has to blend them in again for every picture.' });
+    else out.push({ sev: 1, html: 'Hiding the title\'s buttons did not help (' + Math.round(100 * t2.A.onTime) + '% on time with them hidden, ' + Math.round(100 * ti.A.onTime) + '% with them shown), so they are not the cause of the title\'s hitches.' });
+  }
+  var pb = R.filter(function (x) { return x.A.verdict !== 'ok' && x.A.verdict !== 'na' && x.A.work95 < 0.5 * P; });
+  if (pb.length) out.push({ sev: 2.5, html: 'In ' + (pb.length > 3 ? pb.length + ' of the ' + R.length + ' parts' : pb.map(function (x) { return '<b>' + esc(x.S.name) + '</b>'; }).join(', ')) + ' some pictures came late even though the game\'s own code was light (under half the time it has). The wait there is the browser putting the picture on the screen, which happens outside the game\'s code. Fewer and simpler things drawn per picture in those parts would help; the census in the report shows what is drawn.' });
+  if (T.startup && T.startup.firstPic > 1500) out.push({ sev: T.startup.firstPic > 3000 ? 3 : 2, html: 'Opening the game takes about ' + r1(T.startup.firstPic / 1000) + ' seconds before the title shows. Most of that is drawing the art by code at start-up.' });
+  var last = R.length ? R[R.length - 1].S.mem : null;
+  if (last && last.pics > 300 * 1048576) out.push({ sev: 2, html: 'The game keeps about ' + mb(last.pics) + ' MB of ready-made pictures in memory by the end. Phones with little memory may have to drop and rebuild some of them.' });
+  return out.sort(function (a, b) { return b.sev - a.sev; });
+}
+function report() {
+  var RA = SCENES.map(function (S) { return { S: S, A: analyze(S) }; }), R = RA.filter(function (x) { return !x.S.diag; }), P = T.beat, hz = Math.round(1000 / P);
+  var bad = R.filter(function (x) { return x.A.verdict === 'bad'; }), meh = R.filter(function (x) { return x.A.verdict === 'meh'; });
+  var heavy = R.slice().sort(function (a, b) { return b.A.work95 - a.A.work95; })[0];
+  var bn = browserName(), html = '', md = [];
+  var headline, cls;
+  if (T.err && !R.length) { headline = 'The test could not finish: ' + esc(T.err); cls = 'bad'; }
+  else if (bad.length) { headline = 'Fancy runs choppy here in ' + bad.length + ' of ' + R.length + ' parts of the game.'; cls = 'bad'; }
+  else if (meh.length) { headline = 'Fancy runs well here, with a few small hitches in ' + meh.length + ' of ' + R.length + ' parts.'; cls = 'meh'; }
+  else { headline = 'Fancy runs smoothly here: every part kept up with the screen.'; cls = 'ok'; }
+  var room = heavy ? Math.max(0, Math.round(100 * (1 - heavy.A.work95 / P))) : 0;
+  var plain = heavy ? 'Your screen shows a new picture about ' + hz + ' times a second, which gives the game ' + r1(P) + ' ms to make each one. At its busiest (' + esc(heavy.S.name) + ') the game used about ' + r1(heavy.A.work95) + ' ms, so it had about ' + room + '% of that time to spare.' : '';
+  html += '<div class="card"><p id="verdict"><span class="pill ' + cls + '">' + (cls === 'ok' ? 'Smooth' : cls === 'meh' ? 'Mostly smooth' : 'Needs work') + '</span> ' + headline + '</p><p>' + plain + '</p>';
+  if (T.err && R.length) html += '<p class="why">The run stopped early: ' + esc(T.err) + '. The parts below were measured.</p>';
+  if (T.hiddenAt > 0) html += '<p class="why">The tab was hidden for part of the run, so some numbers may be worse than real. Running it again with the tab in front gives a fairer result.</p>';
+  html += '<p class="why">' + esc(bn) + ' &middot; screen beat ' + r1(P) + ' ms (' + hz + ' Hz) &middot; game area ' + (T.frame ? '' : '') + esc(T.size || '') + ' &middot; game build ' + GAME_STAMP + '</p></div>';
+  var cul = cullist(R, RA);
+  if (cls === 'ok' && !cul.some(function (c) { return c.sev >= 2; })) cul.unshift({ sev: 0, html: 'Nothing slows it down noticeably on this computer. The notes below say where the work is, for slower computers and phones.' });
+  html += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">What slows it down most</h2><ol class="cul">' + cul.map(function (c) { return '<li>' + c.html + '</li>'; }).join('') + '</ol></div>';
+  html += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Part by part</h2><table><tr><th>Part of the game</th><th>Result</th><th class="n">Pictures a second</th><th class="n">On time</th><th>How busy</th></tr>';
+  RA.forEach(function (x) {
+    var A = x.A, w = Math.min(100, Math.round(100 * A.load)), col = A.load > 0.75 ? 'var(--bad)' : A.load > 0.45 ? 'var(--warn)' : 'var(--leaf)';
+    html += '<tr' + (x.S.diag ? ' style="color:var(--soft)"' : '') + '><td>' + esc(x.S.name) + '</td><td><span class="pill ' + A.verdict + '">' + VWORD[A.verdict] + '</span></td><td class="n">' + Math.round(A.fps) + '</td><td class="n">' + Math.round(100 * A.onTime) + '%</td><td><div class="bar" title="' + r1(A.work95) + ' ms of ' + r1(P) + ' ms"><i style="width:' + w + '%;background:' + col + '"></i></div></td></tr>';
+  });
+  html += '</table><p class="why">"On time" is the share of pictures that arrived when the screen wanted them. "How busy" shows how much of each picture\'s time the game used in its busier moments: green is relaxed, orange is getting full, red is near the limit. Effects were kept at full quality the whole time, so this is the real cost of the full look.</p></div>';
+  var st = T.startup || {};
+  md.push('# Fancy, the Banana: speed test report', '', '- Tester: ' + TESTER + '; game build ' + GAME_STAMP + ' (test copy built from the same source as the public page' + (GAME_SRC ? ', commit ' + GAME_SRC : '') + ')', '- Browser: ' + bn, '- User agent: ' + navigator.userAgent, '- Ran: ' + (T.started ? T.started.toISOString() : '') + ' to ' + (T.ended ? T.ended.toISOString() : ''), '- Screen beat: ' + r1(P) + ' ms (' + hz + ' Hz); device pixel ratio ' + window.devicePixelRatio + '; game area ' + (T.size || '') + '; CPU threads ' + (navigator.hardwareConcurrency || '?'), '- Effects governor off, quality level held at full (0)', '- Verdict: ' + headline.replace(/<[^>]+>/g, ''), '');
+  md.push('## Start-up', '', '- Unpacking the test copy (tester only): ' + Math.round(st.unpack || 0) + ' ms', '- Game script start: ' + (st.script != null ? Math.round(st.script) + ' ms' : 'n/a') + '; first picture: ' + Math.round(st.firstPic || 0) + ' ms after the page began loading', '- Long tasks or freezes during start-up: ' + (startLongs().map(function (l) { return Math.round(l.d) + ' ms'; }).join(', ') || 'none'), '- Long tasks or freezes while the tester jumped between parts (the tester\'s own doing, not something a player sees): ' + (gapLongs().map(function (l) { return Math.round(l.d) + ' ms'; }).join(', ') || 'none'), '');
+  md.push('## Parts', '', '| Part | Verdict | FPS | On time | Late / big | Worst ms | Work avg / p95 / max ms | Update ms | Draw+rest ms | Effects avg / max | Picture memory MB | JS heap MB | Quality / DPR | Autopilot assists, restarts |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  RA.forEach(function (x) { var A = x.A, S = x.S; md.push('| ' + S.name + ' | ' + VWORD[A.verdict] + ' | ' + r1(A.fps) + ' | ' + Math.round(100 * A.onTime) + '% | ' + A.late + ' / ' + A.big + ' | ' + Math.round(A.worst) + ' | ' + r1(A.work) + ' / ' + r1(A.work95) + ' / ' + r1(A.workMax) + ' | ' + r1(A.upd) + ' | ' + r1(A.rend) + ' | ' + Math.round(A.fx) + ' / ' + A.fxMax + ' | ' + mb(S.mem.pics) + ' (' + S.mem.picsN + ' canvases) | ' + (S.mem.heap ? mb(S.mem.heap) : 'n/a') + ' | ' + S.q.lvl + ' / ' + S.q.dpr + ' | ' + S.assists + ', ' + S.restarts + (S.deaths ? ', crashes ' + S.deaths : '') + (S.reached === false ? ' (did not reach its goal)' : '') + ' |'); });
+  md.push('', '## Drawing census (per picture, measured for about 0.65 s after each part)', '');
+  RA.forEach(function (x) {
+    var C = x.S.census; if (!C) return; var on = Object.keys(C.on).map(function (k) { return k + ' ' + r1(C.on[k] / C.frames); }).join(', '), off = Object.keys(C.off).map(function (k) { return k + ' ' + r1(C.off[k] / C.frames); }).join(', ');
+    md.push('- **' + x.S.name + '** (' + C.frames + ' pictures): on screen: ' + (on || 'none') + '; shadowed draws ' + r1(C.shadow / C.frames) + '; filtered draws ' + r1(C.filter / C.frames) + (off ? '; off-screen (pictures being built): ' + off : '') + '; top art functions: ' + topArt(C, 5).map(function (t) { return t[0] + ' ' + r1(t[1]) + ' ms (' + r1(t[2]) + ' calls)'; }).join(', '));
+  });
+  var loafAll = {}; T.loafs.forEach(function (l) { l.scripts.forEach(function (s) { loafAll[s.fn] = (loafAll[s.fn] || 0) + s.d; }); });
+  md.push('', '## Long tasks', '', '- Long-task API: ' + (T.hasLong ? 'yes, ' + T.longs.length + ' tasks over 50 ms, longest ' + Math.round(Math.max.apply(null, [0].concat(T.longs.map(function (l) { return l.d; })))) + ' ms' : 'not available in this browser (heartbeat used instead)'), '- Long animation frames: ' + (T.hasLoaf ? T.loafs.length + '; script time by function: ' + (Object.keys(loafAll).sort(function (a, b) { return loafAll[b] - loafAll[a]; }).slice(0, 8).map(function (k) { return k + ' ' + Math.round(loafAll[k]) + ' ms'; }).join(', ') || 'none') : 'not available in this browser'), '- Heartbeat freezes over 140 ms: ' + (T.freezes.map(function (f) { return Math.round(f.d) + ' ms'; }).join(', ') || 'none'), '- Game errors logged: ' + (T.gameErrors && T.gameErrors.length ? JSON.stringify(T.gameErrors).slice(0, 600) : 'none') + (T.pilotErr ? '; autopilot error: ' + T.pilotErr : ''), '');
+  md.push('## What slows it down most', '');
+  cul.forEach(function (c, i) { md.push((i + 1) + '. ' + c.html.replace(/<[^>]+>/g, '')); });
+  T.md = md.join('\n');
+  html += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">Keep or share the results</h2><p>The report has every number, to share or to keep for later. It stays on this computer unless you send it.</p><div class="btns"><button id="saveMd">Save the report (.md)</button><button id="copyMd">Copy the report</button></div><details style="margin-top:12px"><summary>Show the full report</summary><pre>' + esc(T.md) + '</pre></details></div>';
+  $('out').innerHTML = html;
+  $('saveMd').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([T.md], { type: 'text/markdown' })); a.download = 'fancy-speed-report-' + browserName().split(' ')[0].toLowerCase() + '-' + TESTER.replace(/\./g, '') + '.md'; a.click(); };
+  $('copyMd').onclick = function () { navigator.clipboard.writeText(T.md).then(function () { $('copyMd').textContent = 'Copied'; }, function () { $('copyMd').textContent = 'Copy blocked: use Save'; }); };
+  window.__REPORT_MD = T.md; document.title = 'DONE: Fancy speed test';
+  $('out').scrollIntoView({ behavior: 'smooth' });
+}
+window.addEventListener('resize', function () { T.size = innerWidth + ' x ' + (innerHeight - 34) + ' CSS px'; });
+T.size = innerWidth + ' x ' + (innerHeight - 34) + ' CSS px';
+if (AUTO) setTimeout(function () { $('go').click(); }, 300);
+})();
+</script>
+</body></html>
