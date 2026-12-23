@@ -14,6 +14,12 @@
 
 <p align="center"><img src="screenshots/logo.jpg" width="480" alt="Fancy, the Banana: Fancy, a small flying banana in a hero mask and scarf, beside the game's title logo"></p>
 
+**At a glance**
+
+- **The problem:** Arcade games usually need sound, accounts or an install. This one needs one finger.
+- **What you get:** Tap to flap a banana through themed stages, from a candy shop to a jungle kingdom, freeing banana friends as you go.
+- **Safe by design:** No sound, no ads, no data sent anywhere, no installs.
+
 ## What it is and how it works
 
 Guide Fancy, a small flying banana in a hero mask and scarf, through the gaps of a side-scrolling course. One tap, click or Space press flaps. The whole game is one HTML file in plain canvas and JavaScript, with no libraries and no image files; all the art is drawn by code when the game starts.
