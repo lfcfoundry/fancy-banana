@@ -2,6 +2,10 @@
 
 A short list of what you will notice in each version, newest first. The version number is shown under the title on the title screen. A developer version with more detail is in [CHANGELOG-DEV.md](CHANGELOG-DEV.md). The full technical changelog (numbers and the browsers each build was tested in) is kept by the maker outside this page.
 
+## 2026.12.24.1010 (beta)
+
+- A couple of stray taps on the title screen no longer erase your Continue point. It is now kept until a new run gets past the first stage.
+
 ## 2026.11.08.0100 (beta)
 
 - The banana's trail behind the flight is now drawn with far fewer drawing steps, which saves a little time in Firefox. Its look is the same to the eye, with tiny differences in how the trail's segments blend.

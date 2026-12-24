@@ -854,7 +854,7 @@ var contRun = false, gatesCounted = 0;   // a paid continue is the same attempt:
 function toReady() { contRun = false; gatesCounted = 0; resetWorld(); usePerks(); backStage = pracN ? 0 : 2 + Math.floor(Math.random() * 3); flipV = flipWant(); state = 'ready'; setBar(false); if (runChal === 'storm') ART.mg.sprite('wafer'); }
 function rsgGoAt() { return CFG.cardSecs + CFG.rsgBeat * 2; }   // seconds after the stage clear when control comes back
 function rsgHold() { return (rsgT >= 0 && rsgT < rsgGoAt()) || !!(FT && FT.hold > 0); }
-function startLaunch() { state = 'launch'; launchT = -CFG.countSecs; if (stage === 1 && save.cont.st) { save.cont = {}; persist(); } }   // a 3-2-1 countdown first, then the run
+function startLaunch() { state = 'launch'; launchT = -CFG.countSecs; }   // a 3-2-1 countdown first, then the run
 var wasCtrl = true, RES_SECS = 1.2, resT = -1, tapBufT = -9, tapFx = [];   // resume countdown (seconds left, -1 = none); when the last tap that could not flap happened; ripples where taps landed
 function resume() { state = 'play'; grace = resT === -1 ? CFG.graceSecs : 0.1; resT = -1; vy = 0; }   // after a countdown the player is ready, so the hover is short
 function beginResume() { if (resT < 0) resT = RES_SECS; }   // a tap on the paused game starts a 3-2-1 first
@@ -2067,7 +2067,8 @@ function noteBest() {
   setBestOf(score); if (spdPct() === 100) save.bestStage = Math.max(save.bestStage, stage);
 }
 function recordRun() {
-  var s = save.stats; save.cont = {}; if (!contRun) s.runs++; s.gates += Math.max(0, score - (contRun ? gatesCounted : 0)); gatesCounted = score; s.flaps += runFlaps; s.secs += Math.round(runTime);
+  var s = save.stats; if (contRun || stage > 1) save.cont = {};   // a new run that never left stage 1 (often a stray tap) keeps the Continue point
+  if (!contRun) s.runs++; s.gates += Math.max(0, score - (contRun ? gatesCounted : 0)); gatesCounted = score; s.flaps += runFlaps; s.secs += Math.round(runTime);
   newBest = score > runStartBest; noteBest(); s.streak = Math.max(s.streak, bestStreak);
 }
 
