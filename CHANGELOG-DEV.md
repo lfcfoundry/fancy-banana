@@ -2,6 +2,17 @@
 
 What changed in each version, newest first, for developers, in three depths: Quick (what changed and whether anything breaks), Details (the main numbers and how it was checked) and Deep (the full record: design reasons, measurements, tests). Players read [changelog.md](changelog.md). Versions before 2026.10.22 were recorded per build; the older ones are grouped here by day.
 
+## 2026.12.24.1010
+
+### Quick
+A new run that ends in stage 1 (often a stray tap) no longer erases the Continue point. Save format unchanged.
+
+### Details
+The point was cleared at launch; it is now cleared when a run that got past stage 1, or a paid continue, is recorded. Only the launch and end-of-run code changed; nothing that runs every frame.
+
+### Deep
+`startLaunch` no longer empties `save.cont`; `recordRun` does, only when `contRun || stage > 1`. Continue reappears on the next visit, not on the game-over screen.
+
 ## Speed tester 2026.12.16.1936 (tool only; the game is still 2026.11.08.0100)
 
 ### Quick
