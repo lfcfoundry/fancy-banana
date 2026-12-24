@@ -2366,7 +2366,7 @@ function skyPlane(x, y, col, ghost) {   // a little red, blue or yellow biplane 
   ctx.fillStyle = '#ffd93b'; ctx.beginPath(); ctx.arc(10, 1, 3.4, 0, 6.2832); ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
   ctx.restore();
 }
-function skyBomber(x, y, t) {   // the big grey chimp bomber with four propellers
+function skyBomber(x, y, t) {   // the big gray chimp bomber with four propellers
   ctx.save(); ctx.translate(x, y); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.lineJoin = 'round';
   ctx.fillStyle = '#6f7d92'; ctx.beginPath(); ctx.moveTo(40, -4); ctx.lineTo(74, -28); ctx.lineTo(74, -6); ctx.lineTo(54, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#8f9db3'; ctx.beginPath(); ctx.ellipse(0, 4, 66, 20, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
@@ -3096,7 +3096,7 @@ function drawWind() {
   ctx.stroke(); ctx.lineCap = 'butt';
 }
 var TRC1 = [], TRC2 = [];
-(function () { for (var i = 0; i <= 24; i++) { TRC1.push('rgba(255,190,50,' + (i / 24 * 0.5).toFixed(3) + ')'); TRC2.push('rgba(255,255,230,' + (i / 24 * 0.85).toFixed(3) + ')'); } })();   // colour strings made once: nothing new for the garbage collector each frame
+(function () { for (var i = 0; i <= 24; i++) { TRC1.push('rgba(255,190,50,' + (i / 24 * 0.5).toFixed(3) + ')'); TRC2.push('rgba(255,255,230,' + (i / 24 * 0.85).toFixed(3) + ')'); } })();   // color strings made once: nothing new for the garbage collector each frame
 var BUNCH = null, BUNCH_S = 0.42;
 function bunchDraw(g, s) {   // the Banana Bunch: a little brown rucksack with banana friends poking out of the top (origin: the middle of the pack)
   var i, bx0, by0, a, tipx, tipy;
@@ -3124,7 +3124,7 @@ function drawTrail() {
   var n = trail.length, i, p, q, a, pw = state === 'launch' ? clamp((launchT / CFG.launchSecs - 0.12) / 0.4, 0, 1) : state === 'play' ? 0.25 + 0.75 * clamp(boost / CFG.boostV + kCh, 0, 1) : 0, qa;
   if (n < 2 || pw <= 0) return;
   ctx.lineCap = 'round'; var rb = rainOn();
-  if (!rb) {   // segments with the same colour step share one path and one pair of strokes (width steps with the colour: 24 levels), which is far fewer draw calls
+  if (!rb) {   // segments with the same color step share one path and one pair of strokes (width steps with the color: 24 levels), which is far fewer draw calls
     var lastQ = -1;
     for (i = 1; i < n; i++) {
       p = trail[i - 1]; q = trail[i]; a = 1 - q.t / 0.5; if (a <= 0) continue;
@@ -3153,7 +3153,7 @@ function drawPops() {
   ctx.globalAlpha = 1;
 }
 function drawLife() { if (BAL || ftStill >= 0.5) return; ART.life(ctx, shownTheme(), time, dist); }
-/* Confetti: each colour is drawn once as a dot and four star turns, then only stamped (no per-piece save / rotate / path work). */
+/* Confetti: each color is drawn once as a dot and four star turns, then only stamped (no per-piece save / rotate / path work). */
 var FXS = {}, FXR = 6;
 function fxPics(col) {
   var p = FXS[col]; if (p) return p; var kk = k > 0 ? k : 1, n = Math.ceil(FXR * 2 * kk) + 2, c, g2, r, i, s;

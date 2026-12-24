@@ -77,7 +77,7 @@ var BW = 140, BH = 88, BOX = 64, BOY = 38;        // hero picture size and where
 var BL = 46, Y0 = -17, SAG = 17, RMAX = 20.5, YC = -8;   // half length, height of the tips, belly sag, fattest radius, the long axis the roll turns about
 var SPINN = 16, NU = 34, NV = 22, SS = 1.5, TU = 256, TV = 256, FACE_U = .56, FACE_ARC = 2 * BL * 1.03;
 var KNOT = [-27, 8], KX = -27, KY = 8, EYES = [[-9, -3], [8, -3]], BOWP = [-10, 14], FRI = { e0: [-8, 0], e1: [8, 0], top: [0, -16], chin: [-8, 14] }, TASKQ = [];   // live scarf anchor and eye spots in the hero frame (set by the renderer)
-function bu(u) { var s = 2 * u - 1; return { x: BL * s, y: Y0 + SAG * (1 - s * s) }; }               // the centre line
+function bu(u) { var s = 2 * u - 1; return { x: BL * s, y: Y0 + SAG * (1 - s * s) }; }               // the center line
 function br(u) { var s = 2 * u - 1; return RMAX * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, u)))), .6) * (1 - .3 * s * s); }   // thickness along the length
 function bn(u) { var s = 2 * u - 1, tx = 2 * BL, ty = -4 * SAG * s, l = Math.sqrt(tx * tx + ty * ty); return { tx: tx / l, ty: ty / l, nx: -ty / l, ny: tx / l }; }   // tangent and belly-side normal
 function bsurf(u, th, sc) {   // a point on the skin (th: 0 belly, 90 degrees toward the viewer, 180 the spine)
@@ -138,7 +138,7 @@ function bandsTex(c, hero) {   // the plain body paint shared by every face: ste
 }
 function texData(c) { var d = c.getContext('2d', RF).getImageData(0, 0, TU, TV).data; return { d: d }; }
 /* ----- a tiny software renderer: smooth-shaded triangles, a depth buffer, toon-soft lighting ----- */
-var RAMP = [   // per material: colour stops from shadow to light
+var RAMP = [   // per material: color stops from shadow to light
   [[0, 150, 96, 4], [.3, 216, 164, 14], [.58, 250, 223, 50], [.84, 255, 241, 104], [1, 255, 251, 186]],   // 0 banana skin (a cool lemon yellow, so Fancy never matches the amber coins)
   [[0, 164, 176, 214], [.5, 216, 224, 246], [1, 255, 255, 255]],                                          // 1 glove
   [[0, 56, 36, 14], [.5, 112, 82, 34], [1, 190, 160, 84]],                                                // 2 stem (olive brown)
@@ -778,7 +778,7 @@ function* puff(g, amt, vopen) {   // vopen: a tile that repeats up and down, so 
 /* ---------- 0: CANDY SHOP ---------- */
 /* ---------- the obstacles are glossy 3D toys in the same renderer as Fancy ---------- */
 var MATS = {};
-function matFor(c) {   // a shaded ramp for any flat colour: the same soft lighting Fancy gets
+function matFor(c) {   // a shaded ramp for any flat color: the same soft lighting Fancy gets
   if (MATS[c] !== undefined) return MATS[c]; var d = hex(drk(c, .4)), m = hex(c), l = hex(lit(c, .72));
   RAMP.push([[0, d[0], d[1], d[2]], [.5, m[0], m[1], m[2]], [1, l[0], l[1], l[2]]]); LUT = null; return (MATS[c] = RAMP.length - 1);
 }
@@ -801,7 +801,7 @@ function stripeTex(fn, rgb) {   // a repeating paint (pink on nothing) written s
   g.putImageData(im, 0, 0); return texData(c);
 }
 function stripe01(s) { s = s - Math.floor(s); var d = Math.abs(s - .25); return Math.max(0, Math.min(1, (.25 - d) / .035 + .5)); }   // a soft-edged stripe: 1 in the middle of the pink half, 0 in the white half
-function dotTex(seed, n, cols, len, wid) {   // small coloured dashes scattered over a surface (sprinkles, chips); wraps round the body
+function dotTex(seed, n, cols, len, wid) {   // small colored dashes scattered over a surface (sprinkles, chips); wraps round the body
   var c = document.createElement('canvas'), g, r = rnd(seed), i, x, y, q; c.width = TU; c.height = TV; g = c.getContext('2d', RF); g.lineCap = 'round';
   for (i = 0; i < n; i++) { x = r() * TU; y = r() * TV; q = r() * PI2; g.strokeStyle = cols[i % cols.length]; g.lineWidth = wid; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(q) * len, y + Math.sin(q) * len); g.stroke(); if (y < len) { g.beginPath(); g.moveTo(x, y + TV); g.lineTo(x + Math.cos(q) * len, y + TV + Math.sin(q) * len); g.stroke(); } }
   return texData(c);
@@ -1143,7 +1143,7 @@ var TEXF = {   // the paint textures for the 3D obstacles: each is made once (th
 };
 function tex3(k) { return T3[k] || (T3[k] = TEXF[k]()); }
 var TEXT = { 0: ['swirl', 'pillar'], 1: ['wood', 'gingham'], 2: ['sprk', 'chips'], 4: ['bark', 'vine'] };   // which paint textures each stage's obstacles use: built as small steps of that stage's own plan (so only the stages a player reaches pay for them), not all at page load
-function* tile1(g, side, v) {   // Jam Jar Pantry: a wooden post with a jam-coloured band
+function* tile1(g, side, v) {   // Jam Jar Pantry: a wooden post with a jam-colored band
   var T = tex3('wood');
   yield* toy3(g, OW, TH, function (R, s) { cyl3(R, s, 29, 0, 29, TH, 19, 19, matFor('#d9a066'), T); ball3(R, s, 29, 35, 0, 21.5, 8.5, 21.5, matFor(JAMC[v]), 8, 24); ball3(R, s, 29, 16, 0, 20.4, 2.4, 20.4, 5, 4, 24); ball3(R, s, 29, 54, 0, 20.4, 2.4, 20.4, 5, 4, 24); });
 }
@@ -2094,7 +2094,7 @@ var MG = {
 };
 var MGC = {};
 function mgs(k, a) { var key = k + (a === undefined ? '' : a); return MGC[key] || (MGC[key] = MG[k](a)); }
-/* draw one mini game thing centred on (x, y) */
+/* draw one mini game thing centered on (x, y) */
 function mgdraw(g, k, x, y, a) { var s = mgs(k, a); putS(g, s.c, x - s.w / 2, y - s.h / 2); }
 var MGW = null;
 var MGQ = [], MGSH = null;
@@ -2139,7 +2139,7 @@ function init(k) { K = k; SCR = {}; BOSSP = {}; FXP = {}; HNDP = {}; ARN = null;
 function keep(list) { for (var key in SET) if (list.indexOf(+key) < 0) delete SET[key]; }
 
 /* ---------- the launch track: a huge loop-de-loop, drawn live as vectors (so it is big and sharp, and costs no memory) ----------
-   TK: loop centre cx (track units), cy, ribbon radius r, and rb, the radius Fancy himself rides at. x is where the track's origin sits on screen. */
+   TK: loop center cx (track units), cy, ribbon radius r, and rb, the radius Fancy himself rides at. x is where the track's origin sits on screen. */
 var TK = { cx: 250, cy: 285, r: 108, rb: 80 };
 /* track colors per stage look: [ribbon edge, ribbon, ribbon shine, pillar, pillar light, pillar shade, band or stripe, light 1, 2, 3, clamp] */
 var TKP = [['#a8386a', '#ff7fb0', 'rgba(255,230,240,.8)', '#ff9ec4', '#ffffff', '#e0608f', '#ffffff', '#ff4d9d', '#ffe14d', '#6be0ff', '#b79cff'],
@@ -2357,7 +2357,7 @@ function balloonPic(ci) {   // a glossy 3D party balloon with its knot and a cur
   g.lineCap = 'round'; g.beginPath(); g.moveTo(30, 70); g.bezierCurveTo(23, 79, 37, 89, 30, 101); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#fffdf6'; g.lineWidth = 1.3; g.stroke();
   return (BALP[ci] = m);
 }
-function balloon(g, ci, x, y, sc, sy, ns) {   // centred on the balloon's middle; sc / sy stretch it (a squash before the pop); ns: leave off its own string
+function balloon(g, ci, x, y, sc, sy, ns) {   // centered on the balloon's middle; sc / sy stretch it (a squash before the pop); ns: leave off its own string
   var p = balloonPic(ci), a = sc === undefined ? 1 : sc, b = sy === undefined ? a : sy, k2;
   if (ns) { k2 = p.c.width / 60; g.drawImage(p.c, 0, 0, p.c.width, Math.round(70 * k2), x - 30 * a, y - 33 * b, 60 * a, 70 * b); }
   else if (a === 1 && b === 1) put(g, p.c, x - 30, y - 33); else g.drawImage(p.c, x - 30 * a, y - 33 * b, 60 * a, 106 * b);
