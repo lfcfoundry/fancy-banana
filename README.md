@@ -128,6 +128,9 @@ Every release is checked in real browsers, one at a time. The table lists the br
 | 2026.10.23.2236 | Ungoogled Chromium 155.0.8059.39: full checks green | Firefox 158.0: full checks green | Plus WebKitGTK 2.52.6: opened with no script errors. Pictures compared with the previous build in all three browsers: 100.000% identical. |
 | 2026.10.22.1903 | Ungoogled Chromium 155.0.8059.39: 91 of 91 checks | Firefox 158.0: 26 of 26 checks | Plus WebKitGTK 2.52.6: 3 of 3 and GNOME Web 46.5: 3 of 3, and the saved-pictures check 4 of 4. Pictures compared with the previous build in all four browsers: 100.000% identical. |
 | 2026.10.22.1905 | Ungoogled Chromium 155.0.8059.39: 91 of 91 checks | Firefox 158.0: 26 of 26 checks | Plus WebKitGTK 2.52.6: 3 of 3 and GNOME Web 46.5: 3 of 3, and the saved-pictures check 4 of 4. Pictures compared with the previous build in all four browsers: 100.000% identical. |
+| Rule from 2026.12.17 | Ungoogled Chromium 156.0.8078.79 | Firefox 158.0 | WebKitGTK 2.54.5. One at a time, versions labeled. |
+| 2026.12.24.1010 | Ungoogled Chromium 156.0.8078.79: 90 of 91 checks (the same one fails on the build before) | Firefox 158.0: passed | Plus WebKitGTK 2.54.5: the fix checked. |
+| 2026.12.24.1940 | Ungoogled Chromium 156: full-storage save check | Firefox 158.0: full-storage save check | Plus WebKitGTK 2.54.5: the same check. The full check set was not run. |
 
 The maker also checks by hand on a Windows 11 laptop (Ryzen 7 8845HS, Radeon 780M) in Firefox, and on a Pixel 7 Pro in Chrome. Those versions are not recorded.
 
