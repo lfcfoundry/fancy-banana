@@ -268,6 +268,14 @@
       try { r = after(c, raw); } catch (e) { return c; }
       return r === false || r === null ? null : isObj(r) ? r : c;
     }
+    function putMain(txt) {   // the spare copy gives up its room for one more try, and goes back if that fails too (it may be the only good save)
+      try { storage.setItem(key, txt); } catch (e) {
+        var spare = storage.getItem(bak);
+        if (spare === null) throw e;
+        storage.removeItem(bak);
+        try { storage.setItem(key, txt); } catch (e2) { try { storage.setItem(bak, spare); } catch (e3) {} throw e2; }
+      }
+    }
     var api = {
       validate: function (input) { return validateWith(fields, defaults, input); },
 
@@ -296,7 +304,11 @@
           var now = Date.now(), probe = null;
           state[stamp] = now;
           var txt = JSON.stringify(state);
-          storage.setItem(key, txt);
+          // storage full: the durable copy, which has room of its own, still takes this save, and recover() brings it back at the next start
+          try { putMain(txt); } catch (e) {
+            if (mirror) mirror.write(txt, now);
+            throw e;
+          }
           if (mirror) mirror.write(txt, now);
           if (Date.now() - backupAt > backupEvery) {
             try { storage.setItem(bak, txt); backupAt = Date.now(); } catch (e) {  }
@@ -319,7 +331,7 @@
             var x = parseSlot(rec.t);
             if (!x || badFields(x) > 0 || !isNum(x[stamp]) || x[stamp] <= base) return null;
             var out = finish(x);
-            if (out) { try { storage.setItem(key, rec.t); } catch (e) {} }
+            if (out) { try { putMain(rec.t); } catch (e) { /* no room: the durable copy keeps it */ } }
             return out;
           } catch (e) { return null; }
         });
