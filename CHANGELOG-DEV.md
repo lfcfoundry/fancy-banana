@@ -2,6 +2,17 @@
 
 What changed in each version, newest first, for developers, in three depths: Quick (what changed and whether anything breaks), Details (the main numbers and how it was checked) and Deep (the full record: design reasons, measurements, tests). Players read [changelog.md](changelog.md). Versions before 2026.10.22 were recorded per build; the older ones are grouped here by day.
 
+## 2026.12.24.1940
+
+### Quick
+Changes are now kept when the storage our apps share in the browser is full. Save format unchanged.
+
+### Details
+When the main write fails for lack of room, the second copy takes the save and is brought back at the next start. Only the failed-save and start paths changed.
+
+### Deep
+All our pages share one 5 MB store. `save()` threw before writing its second copy.
+
 ## 2026.12.24.1010
 
 ### Quick
