@@ -2,6 +2,10 @@
 
 A short list of what you will notice in each version, newest first. The version number is shown under the title on the title screen. A developer version with more detail is in [CHANGELOG-DEV.md](CHANGELOG-DEV.md). The full technical changelog (numbers and the browsers each build was tested in) is kept by the maker outside this page.
 
+## 2026.12.31.0427 (beta)
+
+- Your newest progress now survives a crash, even if the browser is slow or unable to open its second copy of your save.
+
 ## 2026.12.24.1940 (beta)
 
 - Changes are now kept when the storage our apps share in the browser is full.
