@@ -83,7 +83,9 @@ function tryParse(t) { try { return JSON.parse(t); } catch (e) { return null; } 
 
 var loadNote = '';
 /* The shared save-kit (savekit.js, from JS-modules) does the reading, the writing, the spare slot, the kept-aside bad text, the save codes and the other-tab warning. Its slots and codes are exactly the ones this game has always used (bf1, bf1-bak, bf1-damaged, BF1z./BF1p. with an 8-character check), so every old save and code still opens. cleanSave below stays the game's own rules and runs on every save the kit reads. */
-var kit = SaveKit.create({ key: K.main, prefix: 'BF1', codeCheck: 'hex8', backupKey: K.bak, damagedKey: K.damaged, readBackupWithoutMain: false, stamp: 'savedAt', backupEveryMs: CFG.backupEverySecs * 1000, maxCodeBytes: 2e6, durable: true,
+// Both the second copy and this save have moved on (played before the copy answered): the one with more play time stays.
+function played(x) { var s = (x && x.stats) || {}; return (+s.secs || 0) * 1e6 + (+s.runs || 0); }
+var kit = SaveKit.create({ pick: function (copy, cur) { return played(copy) >= played(cur); }, key: K.main, prefix: 'BF1', codeCheck: 'hex8', backupKey: K.bak, damagedKey: K.damaged, readBackupWithoutMain: false, stamp: 'savedAt', backupEveryMs: CFG.backupEverySecs * 1000, maxCodeBytes: 2e6, durable: true,
   afterValidate: function (clean, raw) { return cleanSave(raw); } });   // (no schema: cleanSave checks every field; a refused save sends the kit to the spare slot)
 function loadSave() {
   var main = sget(K.main), s = kit.load();   // a leftover spare never resurrects a game that has no main save
@@ -242,7 +244,7 @@ function applyLoaded() {
   if (!pending || blockedByTab()) return;
   var old = sget(K.main); if (old !== null) sset(K.before, old);
   save = pending; pending = null; bConfirm.hidden = true;
-  kit.startOver(); persist();   // chosen on purpose: an older second copy must not come back over it syncOpts(); refreshCode(); syncUp(); say('Loaded: ' + describe(save) + '.');
+  kit.startOver(); persist();   /* chosen on purpose: an older second copy must not come back over it */ syncOpts(); refreshCode(); syncUp(); say('Loaded: ' + describe(save) + '.');
 }
 var oldSave = null, oldArmed = false;   // the game that the last Load or Start fresh replaced (bf1-before-load): offered back from the Save panel
 function oldCopy() { var t = sget(K.before), c = t === null ? null : cleanSave(tryParse(t)); return c && t !== sget(K.main) ? c : null; }
