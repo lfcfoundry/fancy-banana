@@ -153,7 +153,7 @@ def main():
     check_wide(head, "head.html")
     art = (ROOT / "art.js").read_text(encoding="utf-8")
     savekit = (ROOT / "savekit.js").read_text(encoding="utf-8")   # save-kit from JS-modules, lean build (see AGENTS.md)
-    savekit = "/*! save-kit 1.2.1 (JS-modules, https://github.com/lfcfoundry/JS-modules). Copyright (c) 2026 LFC Foundry. MIT License. */\n" + re.sub(r"^/\*!.*?\*/\s*", "", savekit, count=1, flags=re.S)   # the long header comment stays in savekit.js, not in the page
+    savekit = "/*! save-kit " + re.search(r"Version (\d+\.\d+\.\d+)", savekit).group(1) + " (JS-modules, https://github.com/lfcfoundry/JS-modules). Copyright (c) 2026 LFC Foundry. MIT License. */\n" + re.sub(r"^/\*!.*?\*/\s*", "", savekit, count=1, flags=re.S)   # the long header comment stays in savekit.js, not in the page
     game = (ROOT / "game.js").read_text(encoding="utf-8")
     sbk = (ROOT / "spritebaker.js").read_text(encoding="utf-8")
     wsb = (ROOT / "wasmbaker.js").read_text(encoding="utf-8")   # sprite-baker 1.7.0 WebAssembly fill add-on (JS-modules), comments removed; see AGENTS.md

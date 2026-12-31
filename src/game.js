@@ -83,7 +83,9 @@ function tryParse(t) { try { return JSON.parse(t); } catch (e) { return null; } 
 
 var loadNote = '';
 /* The shared save-kit (savekit.js, from JS-modules) does the reading, the writing, the spare slot, the kept-aside bad text, the save codes and the other-tab warning. Its slots and codes are exactly the ones this game has always used (bf1, bf1-bak, bf1-damaged, BF1z./BF1p. with an 8-character check), so every old save and code still opens. cleanSave below stays the game's own rules and runs on every save the kit reads. */
-var kit = SaveKit.create({ key: K.main, prefix: 'BF1', codeCheck: 'hex8', backupKey: K.bak, damagedKey: K.damaged, readBackupWithoutMain: false, stamp: 'savedAt', backupEveryMs: CFG.backupEverySecs * 1000, maxCodeBytes: 2e6, durable: true,
+// Both the second copy and this save have moved on (played before the copy answered): the one with more play time stays.
+function played(x) { var s = (x && x.stats) || {}; return (+s.secs || 0) * 1e6 + (+s.runs || 0); }
+var kit = SaveKit.create({ pick: function (copy, cur) { return played(copy) >= played(cur); }, key: K.main, prefix: 'BF1', codeCheck: 'hex8', backupKey: K.bak, damagedKey: K.damaged, readBackupWithoutMain: false, stamp: 'savedAt', backupEveryMs: CFG.backupEverySecs * 1000, maxCodeBytes: 2e6, durable: true,
   afterValidate: function (clean, raw) { return cleanSave(raw); } });   // (no schema: cleanSave checks every field; a refused save sends the kit to the spare slot)
 function loadSave() {
   var main = sget(K.main), s = kit.load();   // a leftover spare never resurrects a game that has no main save
@@ -92,7 +94,17 @@ function loadSave() {
   return defaultSave();
 }
 var save = loadSave();
-kit.recover().then(function (n) { if (n && state === 'title' && !panelOpen()) { save = n; try { syncOpts(); refreshCode(); syncUp(); } catch (e) { logError('recover', e); } } }, function () { });   // after a crash or kill the browser may have lost the last few seconds of localStorage writes; the strict IndexedDB copy (null almost always) brings them back, only while still on the title
+// The browser's second copy can hold a newer game (after a crash or kill, or a visit where it would not open). It is taken on the title only; in the middle of a
+// game it is put off with recoverLater(), which keeps it safe, and offered again as soon as the title is back.
+function takeNewer() {
+  kit.recover().then(function (n) {
+    if (!n) return;
+    if (state === 'title' && !panelOpen()) { save = n; try { syncOpts(); refreshCode(); syncUp(); } catch (e) { logError('recover', e); } return; }
+    kit.recoverLater();
+    var wait = setInterval(function () { if (state === 'title' && !panelOpen()) { clearInterval(wait); takeNewer(); } }, 1000);
+  }, function () { });
+}
+takeNewer();
 var otherTab = false;   // P09: another tab wrote the save, so this tab stops saving (a banner offers Reload)
 var noSave = false;   // noSave is only switched on by checks
 function persist() {
@@ -232,7 +244,7 @@ function applyLoaded() {
   if (!pending || blockedByTab()) return;
   var old = sget(K.main); if (old !== null) sset(K.before, old);
   save = pending; pending = null; bConfirm.hidden = true;
-  persist(); syncOpts(); refreshCode(); syncUp(); say('Loaded: ' + describe(save) + '.');
+  kit.startOver(); persist();   /* chosen on purpose: an older second copy must not come back over it */ syncOpts(); refreshCode(); syncUp(); say('Loaded: ' + describe(save) + '.');
 }
 var oldSave = null, oldArmed = false;   // the game that the last Load or Start fresh replaced (bf1-before-load): offered back from the Save panel
 function oldCopy() { var t = sget(K.before), c = t === null ? null : cleanSave(tryParse(t)); return c && t !== sget(K.main) ? c : null; }
@@ -241,7 +253,7 @@ function putOldBack() {
   if (!oldSave || blockedByTab()) return;
   if (!oldArmed) { oldArmed = true; $('bOld').textContent = 'Yes, put it back'; say('Your old game: ' + describe(oldSave) + '. Press again to swap it in. The game you have now is kept, so you can swap back.'); return; }
   var cur = sget(K.main), back = oldSave; if (cur !== null) sset(K.before, cur);
-  save = back; persist(); syncOpts(); refreshCode(); syncUp(); say('Your old game is back: ' + describe(save) + '. The one you had before is kept; press the button again to swap back.');
+  save = back; kit.startOver(); persist(); syncOpts(); refreshCode(); syncUp(); say('Your old game is back: ' + describe(save) + '. The one you had before is kept; press the button again to swap back.');
 }
 /* P09: another tab wrote the save: stop saving here and say so */
 function otherTabWrote(msg) {
@@ -2099,7 +2111,7 @@ function winFresh() {
   if (!freshArmed) { freshArmed = true; setWo('wFresh', 'Tap again to be sure!', 'Upgrades, credits and speed bonus will reset to zero.'); $('wFresh').classList.add('armed'); $('winMsg').textContent = 'Your best score, records and costumes always stay. Your current save is kept as a backup on this device.'; return; }
   var old = sget(K.main); if (old !== null) sset(K.before, old);
   save.boosts = { spent: save.stats.friends + save.stats.coins };   // upgrades back to level 0 and the credit balance to zero; the lifetime count of friends freed stays in the records
-  save.stats.plus = 0; persist(); pWin.hidden = true; afterWin();
+  save.stats.plus = 0; kit.startOver(); persist(); pWin.hidden = true; afterWin();
 }
 $('wCopy').addEventListener('click', function () { copyText(resultText(), function (ok) { $('winMsg').textContent = ok ? 'Copied your result. Paste it anywhere!' : 'Could not copy on this browser.'; }); });
 $('wKeep').addEventListener('click', winKeep); $('wTitle').addEventListener('click', winTitle); $('wFresh').addEventListener('click', winFresh);

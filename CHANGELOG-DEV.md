@@ -2,6 +2,17 @@
 
 What changed in each version, newest first, for developers, in three depths: Quick (what changed and whether anything breaks), Details (the main numbers and how it was checked) and Deep (the full record: design reasons, measurements, tests). Players read [changelog.md](changelog.md). Versions before 2026.10.22 were recorded per build; the older ones are grouped here by day.
 
+## 2026.12.31.0427
+
+### Quick
+Newer progress is no longer replaced by older progress after a crash. Old saves open as before.
+
+### Details
+save-kit 2.9.0 (was 1.4.0). The second copy is judged by which save came from which, not by the clock, and is not written over while unread. A copy that arrives during a game is put off and offered again at the title. Loading a code, putting the old game back and starting fresh replace it on purpose.
+
+### Deep
+A failed or late database read used to count as "nothing there", so the next save overwrote the newer copy.
+
 ## 2026.12.24.1940
 
 ### Quick
