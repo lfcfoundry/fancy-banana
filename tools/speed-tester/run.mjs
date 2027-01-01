@@ -50,7 +50,7 @@ if (which === 'chromium') {
   await cmd('session.end', {}).catch(() => {}); ff.kill(); require('node:fs').rmSync(prof, { recursive: true, force: true });
 } else if (which === 'webkit') {
   const env = { ...process.env, GTK_A11Y: 'none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1' };
-  const drv = spawn('dbus-run-session', ['--', 'xvfb-run', '-a', '-s', '-screen 0 1280x1024x24', process.env.WEBKITDRIVER || '/usr/bin/WebKitWebDriver', '--port=4444'], { env, stdio: 'ignore' });
+  const drv = spawn('dbus-run-session', ['--', 'xvfb-run', '-a', '-s', '-screen 0 2560x1600x24', process.env.WEBKITDRIVER || '/usr/bin/WebKitWebDriver', '--port=4444'], { env, stdio: 'ignore' });
   await sleep(2000);
   const W = async (m, path, body) => { const r = await fetch('http://127.0.0.1:4444' + path, { method: m, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return r.json(); };
   const s = await poll(async () => { try { return await W('POST', '/session', { capabilities: { alwaysMatch: {} } }); } catch (e) { return null; } }, 30000);
